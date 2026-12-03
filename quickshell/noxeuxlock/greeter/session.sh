@@ -7,4 +7,10 @@
 # runs it through `sh -c`, so quoting like `bash -lc "exec ..."` falls apart
 # (bash ran a bare `exec`, exited at once, and you landed back on the login
 # screen). Plain words passed to this script survive that join.
+#
+# Void has no systemd user bus: give the session its own D-Bus session bus,
+# the same as typing `dbus-run-session sway` on the console.
+if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} ]] && command -v dbus-run-session >/dev/null; then
+    exec dbus-run-session "$@"
+fi
 exec "$@"

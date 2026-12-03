@@ -1,19 +1,19 @@
 // noxeuxlock login splash: covers the desktop while the session starts, so
 // you never see a black screen, the theme's default wallpaper flashing, or
 // the bar popping in. Started once per session by scripts/splash.sh (from
-// hypr/autostart.lua).
+// the sway config).
 //
 // The login screen ends on your sharp wallpaper (blur and dim clear as it
 // fades out), so this starts on that same image with a "Welcome" line on the
 // main monitor, then fades away once the desktop is ready:
-//   - wallpaper.sh apply --login has finished (per-screen wallpapers set), and
-//   - the main monitor has its wallpaper and bar layers mapped,
+//   - sway's wallpaper (swaybg) and bar (swaybar) processes are up for this
+//     user (sway can't list layer surfaces like `hyprctl layers` could), and
+//   - it has been shown for at least 0.9 s,
 // or after 12 s at the latest. Input passes through; it never takes focus.
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
 
 ShellRoot {
     id: root
@@ -25,11 +25,10 @@ ShellRoot {
     readonly property string user: Quickshell.env("USER")
     readonly property string mainName: {
         const names = Quickshell.screens.map(s => s.name)
-        return names.includes(settings.mainMonitor) ? settings.mainMonitor
-            : (Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : (names[0] || ""))
+        return names.includes(settings.mainMonitor) ? settings.mainMonitor : (names[0] || "")
     }
 
-    property bool wallpaperDone: false
+    property bool wallpaperDone: true      // sway draws the wallpaper itself
     property bool layersReady: false
     property bool minShown: false
     property bool leaving: false
@@ -42,33 +41,15 @@ ShellRoot {
         quitTimer.start()
     }
 
-    // Per-screen wallpapers, replacing Omarchy's theme-default swaybg.
-    Process {
-        running: true
-        command: [root.dir + "/scripts/wallpaper.sh", "apply", "--login"]
-        onExited: root.wallpaperDone = true
-    }
-
-    // Main monitor has its wallpaper (swaybg: "wallpaper") and bar mapped.
+    // Desktop ready: sway has started its wallpaper and bar clients.
     Timer {
         interval: 250; repeat: true; running: !root.layersReady
         onTriggered: if (!layersProc.running) layersProc.running = true
     }
     Process {
         id: layersProc
-        command: ["hyprctl", "layers", "-j"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const mon = JSON.parse(text)[root.mainName]
-                    if (!mon) return
-                    const ns = []
-                    for (const lvl in mon.levels) for (const l of mon.levels[lvl]) ns.push(l.namespace)
-                    if (ns.includes("wallpaper") && (ns.includes("waybar") || ns.some(n => n.startsWith("panels"))))
-                        root.layersReady = true
-                } catch (e) {}
-            }
-        }
+        command: ["sh", "-c", 'pgrep -u "$USER" -x swaybg >/dev/null && pgrep -u "$USER" -x swaybar >/dev/null']
+        onExited: (code, status) => { if (code === 0) root.layersReady = true }
     }
 
     Timer { running: true; interval: 900; onTriggered: root.minShown = true }

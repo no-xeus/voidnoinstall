@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # noxeuxlock login screen: lists users and sessions as JSON for greeter.qml.
-#   {"users": ["anza", ...], "sessions": [{"name": "Hyprland", "exec": "..."}]}
+#   {"users": ["noxeus", ...], "sessions": [{"name": "Sway", "exec": "sway"}]}
 # Users: UID 1000-59999 with a real login shell.
 # Sessions: /usr/share/wayland-sessions/*.desktop whose program is installed
-# (so hyprland-uwsm is skipped while uwsm isn't). hyprland.desktop first.
+# (sessions whose program is missing are skipped). sway.desktop first.
 # Needs: jq.
 set -u
 
@@ -12,7 +12,7 @@ users=$(getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /(nologin|fal
 
 field() { sed -nE "s/^$1=(.*)/\1/p" "$2" | head -n1; }
 sessions='[]'
-for f in /usr/share/wayland-sessions/hyprland.desktop /usr/share/wayland-sessions/*.desktop; do
+for f in /usr/share/wayland-sessions/sway.desktop /usr/share/wayland-sessions/*.desktop; do
     [[ -r $f ]] || continue
     [[ $(field Hidden "$f") == true || $(field NoDisplay "$f") == true ]] && continue
     name=$(field Name "$f"); exec=$(field Exec "$f"); try=$(field TryExec "$f")

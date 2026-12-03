@@ -1,7 +1,7 @@
 // noxeuxlock: login screen (SPEC.md sections 1 and 5).
 //
-// Runs as the `greeter` user under greetd, inside a minimal Hyprland
-// (greeter/hyprland.lua). Installed to /etc/noxeuxlock/greeter/ by
+// Runs as the `_greeter` user under greetd, inside a minimal sway
+// (greeter/sway.conf). Installed to /etc/noxeuxlock/greeter/ by
 // scripts/greeter-install.sh, together with MainUi.qml, FakeShell.qml,
 // Theme.qml and Settings.qml, so it shows the exact same UI as the lock
 // screen. It reads only the /etc/noxeuxlock copies of the theme and settings
@@ -41,7 +41,7 @@ ShellRoot {
     property var users: Quickshell.env("NOXEUXLOCK_DEFAULT_USER") ? [Quickshell.env("NOXEUXLOCK_DEFAULT_USER")] : []
     property int userIndex: 0
     readonly property string user: users.length ? users[userIndex] : ""
-    property var sessions: [{ name: "Hyprland", exec: "start-hyprland" }]
+    property var sessions: [{ name: "Sway", exec: "sway" }]
     property int sessionIndex: 0
     readonly property var session: sessions[sessionIndex] || null
     readonly property string mainName: {
@@ -136,12 +136,12 @@ ShellRoot {
         id: launchTimer
         interval: 380
         onTriggered: {
-            const s = root.session || { exec: "start-hyprland", name: "Hyprland" }
+            const s = root.session || { exec: "sway", name: "Sway" }
             // greetd joins this list with spaces and runs it via `sh -c`, so
             // no quoted arguments here: session.sh (a login bash, so
             // ~/.bash_profile is sourced) just execs the session's words.
             // Quickshell quits after this; run.sh then exits the greeter's
-            // Hyprland and greetd starts the session.
+            // sway and greetd starts the session.
             Greetd.launch(["/etc/noxeuxlock/greeter/session.sh"].concat(s.exec.split(/\s+/).filter(w => w)),
                           ["XDG_SESSION_TYPE=wayland", "XDG_SESSION_DESKTOP=" + s.name, "XDG_CURRENT_DESKTOP=" + s.name],
                           true)
@@ -199,7 +199,7 @@ ShellRoot {
     // monitors: secondaries off, main off after lockedScreenOffAfter idle
     // =====================================================================
     function _dpms(action, monitor) {
-        Quickshell.execDetached(["hyprctl", "dispatch", `hl.dsp.dpms({ action = "${action}", monitor = "${monitor}" })`])
+        Quickshell.execDetached(["swaymsg", "output", monitor ? monitor : "*", "power", action])
     }
     Timer {
         running: !root.preview
@@ -219,19 +219,33 @@ ShellRoot {
         }
     }
 
-    // keyboard layout + caps lock
+    // keyboard layout (sway's active xkb layout, "French" -> "FR") + caps
+    // lock (keyboard LEDs: sway's IPC doesn't report it). Same as shell.qml.
     Timer { interval: 1000; repeat: true; running: !root.screenOff; triggeredOnStart: true; onTriggered: kbProc.running = true }
     Process {
         id: kbProc
-        command: ["hyprctl", "devices", "-j"]
+        command: ["swaymsg", "-r", "-t", "get_inputs"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    const kbs = JSON.parse(text).keyboards
-                    const k = kbs.find(x => x.main) || kbs[0]
-                    if (k) { root.kbLayout = k.layout || ""; root.capsLock = !!k.capsLock }
+                    const kbs = JSON.parse(text).filter(x => x.type === "keyboard" && x.xkb_active_layout_name)
+                    const k = kbs.find(x => !/power|video|hotkey|button/i.test(x.name)) || kbs[0]
+                    root.kbLayout = k ? root._layoutCode(k.xkb_active_layout_name) : ""
                 } catch (e) {}
             }
+        }
+        onExited: capsProc.running = true
+    }
+    function _layoutCode(name) {
+        const known = { "French": "fr", "English (US)": "us", "English (UK)": "gb", "German": "de",
+                        "Belgian": "be", "Spanish": "es", "Italian": "it", "Dutch": "nl" }
+        return known[name] || name.slice(0, 2)
+    }
+    Process {
+        id: capsProc
+        command: ["sh", "-c", "cat /sys/class/leds/*::capslock/brightness 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: root.capsLock = text.split("\n").some(l => l.trim() !== "" && l.trim() !== "0")
         }
     }
 }

@@ -25,11 +25,26 @@
 > - Emergency unlock: pauses run.sh, takes over and releases the lock, powers
 >   outputs on, resumes.
 >
-> **Not ported yet:** the login screen (`greeter.qml`, `greeter/`,
-> `greeter-install.sh`, `greeter-info.sh`) and the splash (`splash.qml`,
-> `splash.sh`) still assume Hyprland, greetd under systemd and the panels
-> shell. Notifications on the lock screen need the panels shell
-> (`qs -c panels`), which isn't running under sway, so none are shown.
+> - `run.sh` stops everything once sway is gone (watch.sh would otherwise
+>   outlive the session on the system bus). Log appended, last 1000 lines.
+> - Login screen: greetd runs a minimal **sway** (`greeter/sway.conf`) as
+>   Void's `_greeter` user on VT 7, so the agetty consoles stay.
+>   `greeter-install.sh` generates `outputs.conf` from the live sway layout
+>   and `input.conf` from the sway config's one-line `input` lines, installs
+>   with one sudo, and prints the runit commands
+>   (`ln -s /etc/sv/greetd /var/service/`). `session.sh` wraps the session
+>   in `dbus-run-session` (no systemd user bus). Sway is listed first.
+> - Splash: waits for sway's swaybg + swaybar processes (no layer list
+>   in sway IPC); not started from the sway config yet
+>   (`exec ~/.config/quickshell/noxeuxlock/scripts/splash.sh`).
+>
+> **Tested without Quickshell** (not installed yet): run.sh supervision
+> (restart, replace, pause, teardown), the SUPER+L path through elogind,
+> the sway config and greeter sway config (`sway -C`), the wallpaper and
+> input-line parsers. **Not tested yet:** anything that needs `qs` or `jq`
+> (the lock itself, theme.sh, activity.sh, greeter). Notifications on the
+> lock screen need the panels shell, which isn't running under sway, and
+> there is no notification daemon on this system at all yet.
 
 Goal: a Windows-like experience. Boot shows a themed login screen; locking
 keeps the session and every running app alive; unlock returns to it
