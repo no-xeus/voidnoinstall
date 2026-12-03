@@ -17,5 +17,7 @@
 !/user-dirs.dirs
 !/user-dirs.locale
 !/void-packages-full.txt
+!/other-apps.txt
+!/packages.sh
 /sway/config.bak*
 **/.claude/settings.local.json
