@@ -1,0 +1,20 @@
+# Allow-list: ignore everything, then opt folders in explicitly.
+# Never add: mozilla/ (browser profile), pulse/ (cookie = auth secret),
+# dconf/ (binary database).
+/*
+!/.gitignore
+!/README.md
+!/sway/
+!/quickshell/
+!/noxeuxlock/
+!/nvim/
+!/foot/
+!/btop/
+!/noxfm/
+!/xdg-desktop-portal/
+!/cosmic/
+!/glib-2.0/
+!/user-dirs.dirs
+!/user-dirs.locale
+/sway/config.bak*
+**/.claude/settings.local.json

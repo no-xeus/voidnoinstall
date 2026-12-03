@@ -1,0 +1,11 @@
+[Unit]
+Description=noxeuxlock lock screen (qs -c noxeuxlock)
+After=graphical-session.target
+
+[Service]
+ExecStartPre=/usr/bin/mkdir -p %h/.config/noxeuxlock %h/.cache/noxeuxlock %t/noxeuxlock
+ExecStart=/usr/bin/qs -c noxeuxlock
+# always (not on-failure): the locker must exist whenever the session does.
+# A restart while locked re-locks from ~/.cache/noxeuxlock/locked.
+Restart=always
+RestartSec=1

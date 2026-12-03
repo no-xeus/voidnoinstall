@@ -1,0 +1,9 @@
+[Unit]
+Description=noxeuxlock logind bridge (lock on loginctl lock-session and before sleep)
+After=noxeuxlock.service
+Wants=noxeuxlock.service
+
+[Service]
+ExecStart=%h/.config/quickshell/noxeuxlock/scripts/watch.sh
+Restart=always
+RestartSec=2

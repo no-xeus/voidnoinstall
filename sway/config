@@ -1,0 +1,363 @@
+# Default config for sway
+#
+# Copy this to ~/.config/sway/config and edit it to your liking.
+#
+# Read `man 5 sway` for a complete reference.
+
+### Variables
+#
+# Logo key. Use Mod1 for Alt.
+set $mod Mod4
+# Home row direction keys, like vim
+set $left h
+set $down j
+set $up k
+set $right l
+# Your preferred terminal emulator
+set $term foot
+# Your preferred application launcher
+set $menu wmenu-run
+# Browser, file manager, screen locker
+set $browser firefox
+set $files noxfm
+# Lock through logind so every lock path (this key, idle, before sleep) is
+# the same one: noxeuxlock's watch.sh turns logind's Session.Lock signal into
+# the actual lock (~/.config/quickshell/noxeuxlock, see SPEC.md there).
+set $lock loginctl lock-session
+# Settings panel (~/Projects/noxsettings-iced)
+set $settings ~/Projects/noxsettings-iced/target/release/noxsettings
+
+### Output configuration
+#
+# Default wallpaper (more resolutions are available in /usr/share/backgrounds/sway/)
+output * bg /usr/share/backgrounds/sway/Sway_Wallpaper_Blue_1920x1080.png fill
+#
+# Outputs are matched by "make model serial" instead of port name, so the
+# config still works if a cable moves (GPU vs motherboard ports).
+# Run `swaymsg -t get_outputs` to list them.
+
+# Primary: HKC 24E3 (DisplayPort), on the right
+set $primary "HKC OVERSEAS LIMITED 24E3 0000000000001"
+# Secondary: BenQ EX240N (HDMI), on the left
+set $secondary "BNQ BenQ EX240N ETX8P03703SL0"
+
+output $primary   mode 1920x1080@165Hz position 1920,0 adaptive_sync off
+output $secondary mode 1920x1080@165Hz position 0,0    adaptive_sync off
+
+# Per-monitor desktops (see scripts/desktop.sh): monitor 1 = primary owns
+# workspaces "1:1".."3:3", monitor 2 = secondary owns "11:1".."13:3".
+# Sway has no "primary" flag: the primary screen is monitor 1 and has focus
+# at startup. Desktop 1 is what each screen shows when sway starts.
+workspace 1:1  output $primary
+workspace 2:2  output $primary
+workspace 3:3  output $primary
+workspace 11:1 output $secondary
+workspace 12:2 output $secondary
+workspace 13:3 output $secondary
+exec swaymsg focus output $primary
+
+### Idle configuration
+#
+# Example configuration:
+#
+# exec swayidle -w \
+#          timeout 300 'swaylock -f -c 000000' \
+#          timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+#          before-sleep 'swaylock -f -c 000000'
+#
+# This will lock your screen after 300 seconds of inactivity, then turn off
+# your displays after another 300 seconds, and turn your screens back on when
+# resumed. It will also lock your screen before your computer goes to sleep.
+
+### Input configuration
+#
+# Example configuration:
+#
+#   input type:touchpad {
+#       dwt enabled
+#       tap enabled
+#       natural_scroll enabled
+#       middle_emulation enabled
+#   }
+#
+#   input type:keyboard {
+#       xkb_layout "eu"
+#   }
+#
+# You can also configure each device individually.
+# Read `man 5 sway-input` for more information about this section.
+
+### Key bindings
+#
+# Basics:
+#
+    # Start a terminal
+    bindsym $mod+Return exec $term
+    bindsym $mod+a exec $term
+
+    # Browser / file manager
+    bindsym $mod+b exec $browser
+    bindsym $mod+e exec $files
+    # Settings: opens it, or closes it if it's already open
+    bindsym $mod+i exec pkill -x noxsettings || $settings
+
+    # Lock the screen
+    bindsym $mod+l exec $lock
+
+    # Kill focused window
+    bindsym $mod+c kill
+    bindsym $mod+Shift+q kill
+
+    # Start your launcher
+    bindsym $mod+r exec $menu
+
+    # Drag floating windows by holding down $mod and left mouse button.
+    # Resize them with right mouse button + $mod.
+    # Despite the name, also works for non-floating windows.
+    # Change normal to inverse to use left mouse button for resizing and right
+    # mouse button for dragging.
+    floating_modifier $mod normal
+
+    # Reload the configuration file
+    bindsym $mod+Shift+c reload
+
+    # Exit sway (logs you out of your Wayland session)
+    bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
+#
+# Moving around:
+#
+    # Move your focus around (arrows only: H/J/K/L are used for other things)
+    bindsym $mod+Left focus left
+    bindsym $mod+Down focus down
+    bindsym $mod+Up focus up
+    bindsym $mod+Right focus right
+
+    # Move the focused window with the same, but add Shift
+    bindsym $mod+Shift+Left move left
+    bindsym $mod+Shift+Down move down
+    bindsym $mod+Shift+Up move up
+    bindsym $mod+Shift+Right move right
+#
+# Workspaces:
+#
+    # Per-monitor desktops, like hypr/desktops.lua. Number row keys are
+    # bound by keycode (10 = "1"/"&" key ... 19 = "0"/"à" key) because on
+    # AZERTY those keys type & é " ' ( - è _ ç à without Shift.
+    #
+    #   Super + 1..0               desktop N of the focused monitor
+    #   Super + Shift + 1..0       move window there (follow)
+    #   Super + Shift + Alt + 1..0 move window there silently
+    #   Super + Tab / Shift+Tab    next / previous desktop on this monitor
+    #   Super + scroll             same
+    #   Super + F1..F2             focus monitor 1..2 (mouse goes with it)
+    #   Super + Shift + F1..F2     send window to that monitor's desktop
+    #   Super + Shift + Alt + ←→↑↓ send window to the adjacent monitor
+    set $desk ~/.config/sway/scripts/desktop.sh
+
+    bindcode $mod+10 exec $desk focus 1
+    bindcode $mod+11 exec $desk focus 2
+    bindcode $mod+12 exec $desk focus 3
+    bindcode $mod+13 exec $desk focus 4
+    bindcode $mod+14 exec $desk focus 5
+    bindcode $mod+15 exec $desk focus 6
+    bindcode $mod+16 exec $desk focus 7
+    bindcode $mod+17 exec $desk focus 8
+    bindcode $mod+18 exec $desk focus 9
+    bindcode $mod+19 exec $desk focus 10
+
+    bindcode $mod+Shift+10 exec $desk move 1
+    bindcode $mod+Shift+11 exec $desk move 2
+    bindcode $mod+Shift+12 exec $desk move 3
+    bindcode $mod+Shift+13 exec $desk move 4
+    bindcode $mod+Shift+14 exec $desk move 5
+    bindcode $mod+Shift+15 exec $desk move 6
+    bindcode $mod+Shift+16 exec $desk move 7
+    bindcode $mod+Shift+17 exec $desk move 8
+    bindcode $mod+Shift+18 exec $desk move 9
+    bindcode $mod+Shift+19 exec $desk move 10
+
+    bindcode $mod+Shift+Mod1+10 exec $desk move-silent 1
+    bindcode $mod+Shift+Mod1+11 exec $desk move-silent 2
+    bindcode $mod+Shift+Mod1+12 exec $desk move-silent 3
+    bindcode $mod+Shift+Mod1+13 exec $desk move-silent 4
+    bindcode $mod+Shift+Mod1+14 exec $desk move-silent 5
+    bindcode $mod+Shift+Mod1+15 exec $desk move-silent 6
+    bindcode $mod+Shift+Mod1+16 exec $desk move-silent 7
+    bindcode $mod+Shift+Mod1+17 exec $desk move-silent 8
+    bindcode $mod+Shift+Mod1+18 exec $desk move-silent 9
+    bindcode $mod+Shift+Mod1+19 exec $desk move-silent 10
+
+    bindsym $mod+Tab workspace next_on_output
+    bindsym $mod+Shift+Tab workspace prev_on_output
+    bindsym --whole-window $mod+button5 workspace next_on_output
+    bindsym --whole-window $mod+button4 workspace prev_on_output
+
+    bindsym $mod+F1 exec $desk monitor 1
+    bindsym $mod+F2 exec $desk monitor 2
+    bindsym $mod+Shift+F1 exec $desk send 1
+    bindsym $mod+Shift+F2 exec $desk send 2
+
+    bindsym $mod+Shift+Mod1+Left  move container to output left
+    bindsym $mod+Shift+Mod1+Right move container to output right
+    bindsym $mod+Shift+Mod1+Up    move container to output up
+    bindsym $mod+Shift+Mod1+Down  move container to output down
+#
+# Layout stuff:
+#
+    # $mod+j: flip where the NEXT window opens (beside <-> below the
+    #         focused one). Windows already open don't move.
+    # $mod+Shift+j: flip the windows already open in this container
+    #         (side by side <-> stacked on top of each other).
+    bindsym $mod+j split toggle
+    bindsym $mod+Shift+j layout toggle split
+
+    # Switch the current container between different layout styles
+    bindsym $mod+s layout stacking
+    bindsym $mod+w layout tabbed
+
+    # Make the current focus fullscreen
+    bindsym $mod+f fullscreen
+
+    # Toggle the current focus between tiling and floating mode
+    bindsym $mod+Shift+space floating toggle
+
+    # Swap focus between the tiling area and the floating area
+    bindsym $mod+space focus mode_toggle
+#
+# Scratchpad:
+#
+    # Sway has a "scratchpad", which is a bag of holding for windows.
+    # You can send windows there and get them back later.
+
+    # (On X, not minus: on AZERTY "-" is the 6 key, and Shift+6 types "6".)
+
+    # Move the currently focused window to the scratchpad
+    bindsym $mod+Shift+x move scratchpad
+
+    # Show the next scratchpad window or hide the focused scratchpad window.
+    # If there are multiple scratchpad windows, this command cycles through them.
+    bindsym $mod+x scratchpad show
+#
+# Resizing containers:
+#
+mode "resize" {
+    # left will shrink the containers width
+    # right will grow the containers width
+    # up will shrink the containers height
+    # down will grow the containers height
+    bindsym $left resize shrink width 10px
+    bindsym $down resize grow height 10px
+    bindsym $up resize shrink height 10px
+    bindsym $right resize grow width 10px
+
+    # Ditto, with arrow keys
+    bindsym Left resize shrink width 10px
+    bindsym Down resize grow height 10px
+    bindsym Up resize shrink height 10px
+    bindsym Right resize grow width 10px
+
+    # Return to default mode
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+d mode "resize"
+#
+# Utilities:
+#
+    # Special keys to adjust volume via PipeWire (wpctl, max 100%)
+    bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+    bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+    bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+    bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+
+    # Special keys to control media via playerctl
+    bindsym --locked XF86AudioPlay exec playerctl play-pause
+    bindsym --locked XF86AudioPause exec playerctl play-pause
+    bindsym --locked XF86AudioPrev exec playerctl previous
+    bindsym --locked XF86AudioNext exec playerctl next
+    bindsym --locked XF86AudioStop exec playerctl stop
+
+    # Special keys to adjust brightness via brightnessctl
+    bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+    bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+
+    # Screenshots (grim + slurp + wl-clipboard)
+    #   Print            whole desktop -> ~/Pictures/Screenshots/
+    #   Super+Shift+S    select a region -> clipboard
+    bindsym Print exec mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png
+    bindsym $mod+Shift+s exec grim -g "$(slurp)" - | wl-copy --type image/png
+
+#
+# Status Bar:
+#
+# Read `man 5 sway-bar` for more information about this section.
+bar {
+    position top
+    # "11:2" is shown as "2": each screen's bar shows its own desktops 1..N
+    strip_workspace_numbers yes
+
+    # When the status_command prints a new line to stdout, swaybar updates.
+    # The default just shows the current date and time.
+    # LAN / Wi-Fi / Bluetooth / date, see scripts/status.sh
+    status_command ~/.config/sway/scripts/status.sh
+
+    colors {
+        statusline #ffffff
+        background #323232
+        inactive_workspace #32323200 #32323200 #5c5c5c
+    }
+}
+
+include /etc/sway/config.d/*
+
+# Settings panel: floating window, not tiled.
+# Odin POC (~/Projects/noxsettings, XWayland) and iced POC (~/Projects/noxsettings-iced)
+for_window [class="^noxsettings$"] floating enable, resize set 880 680
+for_window [app_id="^noxsettings$"] floating enable
+
+#
+# Autostart:
+#
+# Audio. No systemd on Void, so sway starts PipeWire for the session.
+# pipewire starts wireplumber + pipewire-pulse itself, through the links in
+# /etc/pipewire/pipewire.conf.d/.
+#
+# Sway doesn't stop what it started when you log out, so the previous
+# session's PipeWire can still be running. Stop it first: if it exited after
+# the new one started, it would delete the new one's sockets (no app could
+# connect to audio any more).
+exec sh -c 'pkill -u "$USER" -x wireplumber; pkill -u "$USER" -x pipewire; sleep 0.5; exec pipewire'
+
+# Give D-Bus-started services (xdg-desktop-portal, for screen sharing in
+# Discord/Firefox) the Wayland display and desktop name.
+exec dbus-update-activation-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
+
+# Polkit agent: shows the password prompt when an app needs admin rights
+# (mounting an internal disk in noxfm, etc.)
+exec /usr/libexec/polkit-mate-authentication-agent-1
+
+# noxfm daemon (folder watching, sizes, mounts, transfers). Replaces the
+# systemd user unit; noxfm would also start it on demand, but starting it
+# here keeps it out of whatever terminal you first ran noxfm from.
+exec noxd
+
+# noxeuxlock lock screen + its logind bridge, kept running (and restarted if
+# they crash) by run.sh. It also does the idle handling (lock after 5 min,
+# screens off after 10, lock before sleep: ~/.config/noxeuxlock/settings.json),
+# so no swayidle. If the lock screen ever breaks: Ctrl+Alt+F2, log in, run
+# ~/.config/quickshell/noxeuxlock/scripts/emergency-unlock.sh
+exec ~/.config/quickshell/noxeuxlock/scripts/run.sh
+
+# Discord (flatpak), started hidden in the tray. Sway doesn't run XDG
+# autostart entries, so it has to be launched here.
+exec flatpak run com.discordapp.Discord --start-minimized
+
+# Settings: re-load voice isolation if it was on (PipeWire forgets runtime
+# modules at logout). Does nothing otherwise.
+exec $settings --restore
+
+input * xkb_layout fr
+
+# Display and wallpaper settings saved by noxsettings (must stay after the
+# output lines above so they take precedence)
+include ~/.config/sway/noxsettings.conf

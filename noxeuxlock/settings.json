@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "mainMonitor": "DP-3",
+  "entry": "curtain",
+  "background": "blur",
+  "powerButtons": false,
+  "notificationDetails": true,
+  "lockAfter": 300,
+  "screenOffAfter": 600,
+  "lockedScreenOffAfter": 60,
+  "callsCountAsActivity": true,
+  "gameClasses": [
+    "^steam_app_",
+    "^gamescope$"
+  ],
+  "keepPowered": [
+    "HDMI-A-1"
+  ]
+}

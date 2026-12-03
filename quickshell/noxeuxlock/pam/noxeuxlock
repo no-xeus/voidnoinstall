@@ -1,0 +1,13 @@
+#%PAM-1.0
+# noxeuxlock lock-screen password check (build step 1).
+#
+# pam_unix checks the password through the setuid unix_chkpwd helper, so this
+# works without root. pam_unix already waits ~2 s after a wrong password,
+# which is the "delay after a wrong attempt" from SPEC.md section 8.
+# No pam_faillock on purpose: this machine's policy is unlimited tries.
+#
+# Quickshell only calls pam_authenticate, so only the auth stack matters.
+#
+# Build step 4 replaces this with a root-owned /etc/pam.d/noxeuxlock that also
+# handles recovery codes and the configurable policy.
+auth     required pam_unix.so
