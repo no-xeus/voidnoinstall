@@ -13,4 +13,6 @@ Successor of [archnoinstall](https://github.com/no-xeus/archnoinstall)
 - `nvim/`, `foot/`, `btop/`, `noxfm/`, `xdg-desktop-portal/`,
   `glib-2.0/`, `user-dirs.*`
 
+`void-packages-full.txt`: installed packages (`xbps-query -l`)
+
 `.gitignore` is an allow-list: new folders have to be opted in.

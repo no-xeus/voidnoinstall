@@ -16,5 +16,6 @@
 !/glib-2.0/
 !/user-dirs.dirs
 !/user-dirs.locale
+!/void-packages-full.txt
 /sway/config.bak*
 **/.claude/settings.local.json
