@@ -27,6 +27,14 @@ Rectangle {
         input.forceActiveFocus()
     }
 
+    // Keys relayed from another monitor's lock surface (MainUi.remoteKey).
+    function remoteKey(key, text, mods) {
+        if (key === Qt.Key_Return || key === Qt.Key_Enter) { sh.run(input.text); input.text = "" }
+        else if (key === Qt.Key_Escape) sh.closeRequested()
+        else if (key === Qt.Key_Backspace) input.text = input.text.slice(0, -1)
+        else if (text.length && !(mods & (Qt.ControlModifier | Qt.AltModifier)) && text.charCodeAt(0) >= 32) input.text += text
+    }
+
     function run(line) {
         out(sh.prompt + " " + line, "cmd")
         const args = line.trim().split(/\s+/).filter(a => a)

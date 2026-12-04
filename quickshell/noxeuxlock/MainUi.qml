@@ -60,6 +60,28 @@ Item {
         ui.forceActiveFocus()
     }
 
+    // Keys typed while sway's keyboard focus is on another monitor's lock
+    // surface (shell.qml relays them). Same behavior as typing here.
+    function remoteKey(key, text, mods) {
+        if (ui.ctrl.unlocking) return
+        if (ui.shellOpen) { shell.remoteKey(key, text, mods); return }
+        if (ui.curtain) { ui.toPassword(); return }          // like Keys.onPressed below
+        if (!pwField.enabled) return
+        if (key === Qt.Key_Return || key === Qt.Key_Enter) ui.ctrl.submit(pwField.text)
+        else if (key === Qt.Key_Escape) { if (pwField.text === "") ui.toCurtain(); else pwField.text = "" }
+        else if (key === Qt.Key_Backspace) pwField.text = (mods & Qt.ControlModifier) ? "" : pwField.text.slice(0, -1)
+        else if (key === Qt.Key_U && (mods & Qt.ControlModifier)) pwField.text = ""
+        else if (text.length && !(mods & (Qt.ControlModifier | Qt.AltModifier)) && text.charCodeAt(0) >= 32) {
+            pwField.text += text
+            pwField.cursorPosition = pwField.text.length
+        }
+    }
+    Connections {
+        target: ui.ctrl
+        ignoreUnknownSignals: true          // the greeter's controller has no relayKey
+        function onRelayKey(key, text, modifiers) { ui.remoteKey(key, text, modifiers) }
+    }
+
     Connections {
         target: ui.ctrl
         function onAuthFailed() { shake.restart(); pwField.text = ""; pwField.forceActiveFocus() }
@@ -581,6 +603,7 @@ Item {
     }
 
     FakeShell {
+        id: shell
         visible: ui.shellOpen
         anchors.left: parent.left; anchors.leftMargin: 40
         anchors.bottom: parent.bottom; anchors.bottomMargin: 40

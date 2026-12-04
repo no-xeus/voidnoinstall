@@ -44,6 +44,8 @@ ShellRoot {
     property int failCount: 0
     property string _pending: ""
     signal authFailed()
+    // Keys typed on another monitor's lock surface (see KeyRelay below).
+    signal relayKey(int key, string text, int modifiers)
 
     // ---- info shown on the lock screen ----
     property string kbLayout: ""
@@ -105,12 +107,31 @@ ShellRoot {
         WlSessionLockSurface {
             id: surf
             color: "black"
+            readonly property bool isMain: surf.screen !== null && surf.screen.name === root.mainName
             Loader {
                 anchors.fill: parent
-                active: surf.screen !== null && surf.screen.name === root.mainName
+                active: surf.isMain
                 // Initial properties (not bindings on a sourceComponent), so
                 // ctrl/theme/settings exist before MainUi's own bindings run.
                 Component.onCompleted: setSource("MainUi.qml", { ctrl: root, theme: theme, settings: settings })
+            }
+            // Sway gives keyboard focus to whichever lock surface maps first
+            // (not the focused output, not the one under the cursor) and
+            // never moves it on click, so the keys may well land on a black
+            // surface of another monitor. Pass them on to the UI on the main
+            // monitor instead of losing them.
+            Item {
+                id: relay
+                anchors.fill: parent
+                enabled: !surf.isMain
+                focus: !surf.isMain
+                Keys.onPressed: event => {
+                    root.relayKey(event.key, event.text, event.modifiers)
+                    event.accepted = true
+                }
+                readonly property bool windowActive: Window.active
+                onWindowActiveChanged: if (windowActive && !surf.isMain) relay.forceActiveFocus()
+                Component.onCompleted: if (!surf.isMain) relay.forceActiveFocus()
             }
         }
     }
