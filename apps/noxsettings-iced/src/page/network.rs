@@ -1,6 +1,6 @@
 //! Network page: airplane mode, Wi-Fi on/off, wired status, the current
-//! Wi-Fi connection, networks in range (connect, with a password form), a
-//! hidden-network form, and saved networks (connect, forget).
+//! Wi-Fi connection, saved networks (connect, forget), networks in range
+//! (connect, with a password form) and a hidden-network form.
 //!
 //! Polled every 3 s while the page is shown; a scan is requested on open
 //! and with the Scan button.
@@ -280,6 +280,12 @@ impl NetworkPage {
         }
         col = col.push(widget::section("WI-FI", widget::rows(status)));
 
+        // Saved (above the networks in range)
+        if !w.saved.is_empty() {
+            let rows = w.saved.iter().map(|s| self.saved_row(s));
+            col = col.push(widget::section("SAVED NETWORKS", widget::rows(rows)));
+        }
+
         // Password / hidden network form
         if let Some(j) = &self.join {
             col = col.push(join_form(j));
@@ -313,12 +319,6 @@ impl NetworkPage {
                 .into(),
         );
         col = col.push(widget::section_with("NETWORKS IN RANGE", scan, widget::rows(list)));
-
-        // Saved
-        if !w.saved.is_empty() {
-            let rows = w.saved.iter().map(|s| self.saved_row(s));
-            col = col.push(widget::section("SAVED NETWORKS", widget::rows(rows)));
-        }
         col.into()
     }
 
