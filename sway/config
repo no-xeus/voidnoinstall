@@ -336,6 +336,16 @@ exec dbus-update-activation-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DES
 # (mounting an internal disk in noxfm, etc.)
 exec /usr/libexec/polkit-mate-authentication-agent-1
 
+# ssh-agent on a fixed socket (SSH_AUTH_SOCK is set in ~/.bash_profile).
+# ~/.ssh/config has AddKeysToAgent, so the first push asks for the
+# passphrase once and later ones don't. An agent left over from the previous
+# session is reused; a dead socket is removed first.
+exec sh -c 's="$XDG_RUNTIME_DIR/ssh-agent.socket"; SSH_AUTH_SOCK="$s" ssh-add -l >/dev/null 2>&1; [ $? -eq 2 ] || exit 0; rm -f "$s"; exec ssh-agent -D -a "$s"'
+
+# Notifications (mako). Feeds the lock screen too: shell.qml reads
+# `makoctl list` (scripts/notifications.sh). Skipped if mako isn't installed.
+exec sh -c 'command -v mako >/dev/null && exec mako'
+
 # noxfm daemon (folder watching, sizes, mounts, transfers). Replaces the
 # systemd user unit; noxfm would also start it on demand, but starting it
 # here keeps it out of whatever terminal you first ran noxfm from.
@@ -347,6 +357,10 @@ exec noxd
 # so no swayidle. If the lock screen ever breaks: Ctrl+Alt+F2, log in, run
 # ~/.config/quickshell/noxeuxlock/scripts/emergency-unlock.sh
 exec ~/.config/quickshell/noxeuxlock/scripts/run.sh
+
+# Login splash ("Welcome", fades out once wallpaper + bar are up). Runs once
+# per sway session; see scripts/splash.sh.
+exec ~/.config/quickshell/noxeuxlock/scripts/splash.sh
 
 # Discord (flatpak), started hidden in the tray. Sway doesn't run XDG
 # autostart entries, so it has to be launched here.

@@ -377,15 +377,15 @@ ShellRoot {
         }
     }
 
-    // Notifications come from the panels' own notification server
-    // (qs -c panels, IpcHandler "notifications" -> lockSummary). Nothing is
-    // written to disk; polled only while locked. Not running under sway yet:
-    // the call just fails and the lock screen shows no notifications.
+    // Notifications: scripts/notifications.sh asks the panels' notification
+    // server (qs -c panels, lockSummary) and falls back to mako (`makoctl
+    // list`, what is still on screen). Nothing is written to disk; polled
+    // only while locked.
     function refreshNotifications() { if (!notifProc.running) notifProc.running = true }
     Timer { interval: 5000; repeat: true; running: root.locked; onTriggered: root.refreshNotifications() }
     Process {
         id: notifProc
-        command: ["qs", "-c", "panels", "ipc", "call", "notifications", "lockSummary"]
+        command: [Quickshell.shellDir + "/scripts/notifications.sh"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {

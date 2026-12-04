@@ -35,16 +35,19 @@
 >   (`ln -s /etc/sv/greetd /var/service/`). `session.sh` wraps the session
 >   in `dbus-run-session` (no systemd user bus). Sway is listed first.
 > - Splash: waits for sway's swaybg + swaybar processes (no layer list
->   in sway IPC); not started from the sway config yet
+>   in sway IPC); started from the sway config
 >   (`exec ~/.config/quickshell/noxeuxlock/scripts/splash.sh`).
+> - Notifications: mako (started from the sway config).
+>   `scripts/notifications.sh` gives the lock screen panels' lockSummary
+>   if that runs, else `makoctl list` normalized to the same JSON.
 >
 > **Tested without Quickshell** (not installed yet): run.sh supervision
 > (restart, replace, pause, teardown), the SUPER+L path through elogind,
 > the sway config and greeter sway config (`sway -C`), the wallpaper and
 > input-line parsers. **Not tested yet:** anything that needs `qs` or `jq`
-> (the lock itself, theme.sh, activity.sh, greeter). Notifications on the
-> lock screen need the panels shell, which isn't running under sway, and
-> there is no notification daemon on this system at all yet.
+> (the lock itself, theme.sh, activity.sh, greeter). Notifications: the
+> mako fallback parser is tested on both makoctl output formats, not yet
+> against a running mako.
 
 Goal: a Windows-like experience. Boot shows a themed login screen; locking
 keeps the session and every running app alive; unlock returns to it
