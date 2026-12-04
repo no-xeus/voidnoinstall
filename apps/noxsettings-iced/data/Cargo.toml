@@ -1,0 +1,11 @@
+[package]
+name = "data"
+description = "noxsettings models, system backends and configuration (no UI)"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+iced_core = { workspace = true }
+serde = { workspace = true }
+serde_json = "1"
+toml = { workspace = true }

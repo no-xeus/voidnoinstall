@@ -1,0 +1,3 @@
+[submodule "apps/noxfm"]
+	path = apps/noxfm
+	url = https://github.com/no-xeus/noxfm.git

@@ -1,0 +1,31 @@
+[package]
+name = "noxsettings"
+description = "Settings panel for the sway desktop"
+version.workspace = true
+edition.workspace = true
+
+# Layout follows Halloy (github.com/squidowl/halloy): the UI lives here, and
+# everything that doesn't need iced (models, theme loading, paths) is in `data`.
+[workspace]
+members = ["data"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+iced = { version = "0.14", default-features = false }
+iced_core = "0.14"
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+
+[dependencies]
+data = { path = "data" }
+iced = { workspace = true, features = ["wgpu", "tiny-skia", "wayland", "x11", "crisp", "tokio", "image"] }
+# Background work: blocking system calls, and the `pactl subscribe` event stream
+tokio = { version = "1", features = ["process", "io-util", "rt", "time"] }
+# Only for the NOX_SCREENSHOT debug option
+png = "0.18.1"
+
+[profile.release]
+lto = "thin"

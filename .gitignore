@@ -19,5 +19,7 @@
 !/void-packages-full.txt
 !/other-apps.txt
 !/packages.sh
+!/apps/
+!/.gitmodules
 /sway/config.bak*
 **/.claude/settings.local.json

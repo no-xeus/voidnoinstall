@@ -1,0 +1,32 @@
+# Built-in noxsettings theme. Colours are #rrggbb or #rrggbbaa.
+#
+# To customise, create ~/.config/noxsettings/theme.toml containing only the
+# keys you want to change, e.g.
+#
+#   [accent]
+#   color = "#e0a060"
+
+[general]
+background = "#1e1e1e"   # page behind the cards
+sidebar = "#262626"
+card = "#2c2c2c"
+hover = "#363636"        # hovered rows and buttons
+divider = "#3a3a3a"      # lines between rows
+scrollbar = "#484848"
+
+[text]
+primary = "#f2f2f2"
+secondary = "#9c9c9c"    # details under names, section titles
+disabled = "#5c5c5c"     # muted items, pages not built yet
+
+[accent]
+color = "#6cc8d8"        # selection, slider fill, active page
+background = "#6cc8d81f" # active page in the sidebar
+
+[slider]
+rail = "#484848"
+handle = "#f2f2f2"
+
+[status]
+error = "#e06c6c"      # errors, "Forget" when armed
+warning = "#e0b050"    # "keep these display settings?" countdown

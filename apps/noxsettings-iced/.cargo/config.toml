@@ -1,0 +1,7 @@
+# gcc isn't installed: use clang to link and for any C built by build scripts
+[target.x86_64-unknown-linux-gnu]
+linker = "clang"
+
+[env]
+CC = "clang"
+CXX = "clang++"

@@ -1,0 +1,4 @@
+# Build output
+target/
+/noxsettings/build/
+/noxsettings/noxsettings
